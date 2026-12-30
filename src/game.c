@@ -174,11 +174,14 @@ download_game(struct json_object_s *game, const char *format, const char *user)
 		return DL_EXISTS;
 	}
 
+	char tempfn[64];
+	snprintf(tempfn, sizeof(tempfn), "__%s_%d.tmp", replayid, rand());
+
 	logI("Downloading %s -> %s... ", replayid, filename);
 	if (!ensure_dir(filename)) {
 		logE("failed to create/find folder for file!");
 	}
-	FILE *f = fopen(filename, "wb");
+	FILE *f = fopen(tempfn, "wb");
 	if (!f) {
 		logS("couldnt open output file");
 		return DL_ERR;
@@ -188,23 +191,28 @@ download_game(struct json_object_s *game, const char *format, const char *user)
 	long status;
 	if (!http_get(urlbuf, b, &status)) {
 		fclose(f);
-		unlink(filename); // delete the failed file, so the download can be retried
+		unlink(tempfn);
 		return DL_ERR;
 	}
 	if (status != 200) {
 		logE("received error %ld from server: %s", status, buffer_str(b));
 		fclose(f);
-		unlink(filename);
+		unlink(tempfn);
 		return DL_ERR;
 	}
 	if (!buffer_save(b, f)) {
 		logE("Saving failed!");
 		fclose(f);
-		unlink(filename);
+		unlink(tempfn);
 		return DL_ERR;
 	}
 	total_dl++;
 	fclose(f);
+	if (rename(tempfn, filename) < 0) {
+		logS("failed to move to final name!");
+		unlink(tempfn);
+		return DL_ERR;
+	}
 	return DL_OK;
 }
 
