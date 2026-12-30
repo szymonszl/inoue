@@ -17,17 +17,16 @@ recv_callback(char *ptr, size_t size, size_t nmemb, void *userdata)
 size_t
 header_callback(char *buffer, size_t size, size_t nitems, void *userdata)
 {
-	const static char *name = "X-Inoue-Update:";
+	const static char *name = "x-inoue-update:";
 	const size_t namelen = strlen(name);
-	size_t ret = size * nitems;
 	if (!update) {
 		if (nitems < namelen)
-			return ret;
+			return nitems;
 		for (size_t i = 0; i < namelen; i++) {
-			if (tolower(buffer[i]) != tolower(name[i]))
-				return ret;
+			if (tolower(buffer[i]) != name[i])
+				return nitems;
 		}
-		update = malloc(32);
+		update = malloc(nitems - namelen);
 		size_t cur = 0;
 		for (size_t i = namelen; i < nitems; i++) {
 			char c = buffer[i];
@@ -41,7 +40,7 @@ header_callback(char *buffer, size_t size, size_t nitems, void *userdata)
 		}
 		update[cur] = '\0';
 	}
-	return ret;
+	return nitems;
 }
 
 int
