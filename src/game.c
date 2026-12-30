@@ -219,11 +219,30 @@ keycheck(void)
 	if (keystate == keyERR)
 		return 0;
 	if (!apikey) {
-		logE("no API key defined! Please DM \"!apikey\" to INOUE_BOT, and add:\n    key yourkey\n    to your inoue.cfg.");
+		logE("no API key defined! Please DM \"!apikey\" to INOUE_BOT, and add:\n        key yourkey\n    to your inoue.cfg.");
 		keystate = keyERR;
 		return 0;
 	}
-	// todo: /api/me
+	buffer *b = buffer_new();
+	long status;
+	if (!http_get(INOUE_API_BASE "/api/me", b, &status)) {
+		logW("failed to check key vailidity, your connection or api might be down!");
+		buffer_free(b);
+		sleep(1);
+		return 1; // try anyway lol
+	}
+	if (status != 200) {
+		if (status != 500) {
+			logE("key is invalid! Please DM \"!apikey\" to INOUE_BOT, and add:\n        key yourkey\n    to your inoue.cfg. Message from server: %s", buffer_str(b));
+			keystate = keyERR;
+		} else {
+			logE("failed to check key vailidity, trying anyway. message from server: %s", buffer_str(b));
+			keystate = keyOK;
+		}
+		buffer_free(b);
+		return 0;
+	}
+	buffer_free(b);
 	keystate = keyOK;
 	return 1;
 }
