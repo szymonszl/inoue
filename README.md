@@ -19,9 +19,10 @@ As long as you run Inoue at least once a week, all your replays with be backed u
 
 1. Download and unpack the latest build from [Releases](https://github.com/szymonszl/inoue/releases).
 2. The unpacked folder will contain a file called `inoue.txt`. Please fill in your username and game mode. For more information, consult the **Configuration** section.
-3. Run `inoue.exe`.
-4. Your replays should be downloaded! Please try viewing them to make sure that the download worked.
-5. Run `inoue.exe` every time you have played some more games and want to save them.
+3. DM `!apikey` to `INOUE_BOT` on TETR.IO. Paste the key you get after `key`. For more information, see **Authentication key**.
+4. Run `inoue.exe`.
+5. Your replays should be downloaded! Please try viewing them to make sure that the download worked.
+6. Run `inoue.exe` every time you have played some more games and want to save them.
 
 To build, get MSYS2, run `make -f Makefile.win32 release`, and look for `build/inoue.zip`.
 
@@ -35,6 +36,15 @@ To build, get MSYS2, run `make -f Makefile.win32 release`, and look for `build/i
 6. Your replays should be downloaded! Please try viewing them to make sure that the download worked.
 7. Run `inoue` every time you have played some more games and want to save them.
 
+## Authentication key
+
+To limit abuse, you will need to authenticate with a TETR.IO account.
+To do this, open TETR.IO, log in, open the social sidebar (Tab), search for the user INOUE_BOT,
+send it a friend request (heart button), then a message saying `!apikey`.
+The bot will respond with a short set of letters, which you should add to your config file after the word `key`.
+
+Note, even though you have to use your account to do this, you are not limited to downloading your own replays.
+
 ## Configuration
 
 A configuration file contains tasks (requests to download a set of replays), which are then executed by Inoue.
@@ -43,6 +53,7 @@ how the file should be named.
 
 Example configuration file:
 ```
+key QpdGNOa-aJQsyOouz2WhMbdS
 user szy 40l saveas "%Y-%m-%d %H-%M 40L %T.ttr"
 also blitz saveas "%Y-%m-%d %H-%M Blitz %b.ttr" # will assume szy from earlier task
 also league # with default format
@@ -54,6 +65,9 @@ The user is marked by the word `user` followed by the username or userID, and th
 Please note that only 40L and Blitz replays are officially supported by TETR.IO and replays of other types **may break** in later updates!
 The description for the filename is marked by the word `saveas` followed by a format string, which can be quoted.
 Tasks are delimited by the word `also`. If a task does not define a user, the user from the previous task is assumed.
+
+A `key` is mandatory (unless provided via CLI `-k` or envvar `INOUE_APIKEY`). One can be requested from `INOUE_BOT`,
+see section **Authentication key** for more details.
 
 Words and values are delimited by whitespace (spaces, newlines). Comments can be started with the `#` character and and last until the end of line,
 but must be preceded by whitespace.
@@ -97,7 +111,7 @@ QP2: `%Y-%m-%d_%H-%M-%S_%a.ttr`
 ## Command line options
 
 ```
-Usage: inoue [-h] [-V] [-q] [[-c <command> | <path>]...]
+Usage: inoue [-h] [-V] [-q] [-k key] [[-c <command> | <path>]...]
 ```
 
 Inoue can be provided with a path or paths to folders, which will be used as target directories, i.e. Inoue will look for files called
@@ -107,6 +121,9 @@ as if `inoue .` was used.
 Inoue can also be directly provided with instructions with the `-c` option. For example, `inoue -c 'user szy 40l'` will act as if
 there was a configuration file with `user szy 40l` in the current working directory. The entire configuration string has to be passed as
 one argument, so quoting is important. Multiple `-c` options can be passed.
+
+You can pass an authentication key with the `-k` option, the `INOUE_APIKEY` environment variable, or your config file (`key`).
+If provided in multiple places, the first one (in the above order) wins.
 
 Passing `-q` will enable quiet mode, which will make Inoue not print messages other than errors, as well as disable the `Press any key` prompt on Windows.
 Useful for scripts or cron jobs.
