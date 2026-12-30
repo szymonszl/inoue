@@ -14,6 +14,37 @@ enum tasktype {
 	TSK_ZENITHEX,
 };
 
+struct task {
+	char *user;
+	char *format;
+	enum tasktype type;
+	char buf[];
+};
+
+struct queue {
+	struct task **tasks;
+	int len, cap;
+};
+
+static void
+enqueue(struct queue *queue, char *user, char *format, enum tasktype type)
+{
+	int ulen = strlen(user);
+	int flen = strlen(format);
+	struct task *t = malloc(sizeof(struct task) + ulen + 1 + flen + 1);
+	t->type = type;
+	t->user = &t->buf[0];
+	memcpy(t->user, user, ulen+1);
+	t->format = &t->buf[ulen+1];
+	memcpy(t->format, format, flen+1);
+
+	if (queue->len+1 > queue->cap) {
+		queue->cap <<= 1;
+		queue->tasks = realloc(queue->tasks, sizeof(struct task *) * queue->cap);
+	}
+	queue->tasks[queue->len++] = t;
+}
+
 static void
 dispatch(char *user, char *format, enum tasktype type)
 {
@@ -188,8 +219,8 @@ read_string(const char **_c)
 	}
 }
 
-void
-loadcfg(const char *c)
+static void
+parsecfg(struct queue *q, const char *c)
 {
 	char *user = NULL;
 	char *format = NULL;
@@ -264,5 +295,24 @@ loadcfg(const char *c)
 				break;
 		}
 	}
-	dispatch(user, format, type);
+	enqueue(q, user, format, type);
+	if (user)
+		free(user);
+	if (format)
+		free(format);
+}
+
+void
+loadcfg(const char *c)
+{
+	struct queue *q = calloc(1, sizeof(struct queue));
+	q->cap = 8;
+	q->tasks = calloc(q->cap, sizeof(struct task *));
+	parsecfg(q, c);
+	for (int i = 0; i < q->len; i++) {
+		dispatch(q->tasks[i]->user, q->tasks[i]->format, q->tasks[i]->type);
+		free(q->tasks[i]);
+	}
+	free(q->tasks);
+	free(q);
 }
