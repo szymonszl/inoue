@@ -37,6 +37,7 @@ do_dir(const char *dir)
 	loadcfg(buffer_str(b));
 	buffer_free(b);
 	chdir(cwd);
+	free(cwd);
 }
 
 int
