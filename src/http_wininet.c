@@ -42,10 +42,9 @@ http_get_raw(const char *url, buffer *b, long *status)
 		}
 		snprintf(apihdr, sizeof(apihdr), "Authorization: Bearer %s\r\n", apikey);
 	}
-	if (strstr(url, INOUE_API_BASE))
-		curl_easy_setopt(hnd, CURLOPT_HTTPHEADER, hdr);
+	int sendauth = !!strstr(url, INOUE_API_BASE);
 	HINTERNET req = InternetOpenUrlA(
-		internet, url, apihdr, -1,
+		internet, url, sendauth?apihdr:0, sendauth?-1:0,
 		INTERNET_FLAG_KEEP_CONNECTION|INTERNET_FLAG_NO_UI
 		|INTERNET_FLAG_SECURE|INTERNET_FLAG_NO_CACHE_WRITE,
 		0
