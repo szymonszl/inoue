@@ -30,11 +30,22 @@ http_deinit(void)
 	InternetCloseHandle(internet);
 }
 
+static char apihdr[64] = {0};
+
 int
 http_get_raw(const char *url, buffer *b, long *status)
 {
+	if (!apihdr[0]) {
+		if (!apikey) {
+			logE("api key not defined by inet call!");
+			return 0;
+		}
+		snprintf(apihdr, sizeof(apihdr), "Authorization: Bearer %s\r\n", apikey);
+	}
+	if (strstr(url, INOUE_API_BASE))
+		curl_easy_setopt(hnd, CURLOPT_HTTPHEADER, hdr);
 	HINTERNET req = InternetOpenUrlA(
-		internet, url, NULL, 0,
+		internet, url, apihdr, -1,
 		INTERNET_FLAG_KEEP_CONNECTION|INTERNET_FLAG_NO_UI
 		|INTERNET_FLAG_SECURE|INTERNET_FLAG_NO_CACHE_WRITE,
 		0

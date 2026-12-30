@@ -8,6 +8,8 @@
 char *update = NULL; // extern definition
 
 static CURL *hnd = NULL;
+static struct curl_slist *hdr = NULL;
+
 static size_t
 recv_callback(char *ptr, size_t size, size_t nmemb, void *userdata)
 {
@@ -60,11 +62,27 @@ void
 http_deinit(void)
 {
 	curl_easy_cleanup(hnd);
+	if (hdr) {
+		curl_slist_free_all(hdr);
+	}
 }
 
 int
 http_get_raw(const char *url, buffer *b, long *status)
 {
+	if (!hdr) {
+		// we expect that by the first CURL call, config has already been loaded
+		// and the api key has been defined. still, can't hurt to check.
+		if (!apikey) {
+			logE("api key not defined by curl call!");
+			return 0;
+		}
+		char buf[64];
+		snprintf(buf, sizeof(buf), "Authorization: Bearer %s", apikey);
+		hdr = curl_slist_append(hdr, buf);
+	}
+	if (strstr(url, INOUE_API_BASE))
+		curl_easy_setopt(hnd, CURLOPT_HTTPHEADER, hdr);
 	curl_easy_setopt(hnd, CURLOPT_WRITEDATA, b);
 	curl_easy_setopt(hnd, CURLOPT_URL, url);
 	CURLcode ret = curl_easy_perform(hnd);

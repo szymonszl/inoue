@@ -10,6 +10,10 @@ struct json_object_s; // silence a warning
 #define INOUE_VER "v?"
 #endif
 
+#ifndef INOUE_API_BASE
+#define INOUE_API_BASE "https://inoue.szy.lol"
+#endif
+
 enum log_level {
 	LOG_INFO,
 	LOG_WARN,

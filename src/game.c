@@ -184,7 +184,7 @@ download_game(struct json_object_s *game, const char *format, const char *user)
 		return DL_ERR;
 	}
 	char urlbuf[128];
-	snprintf(urlbuf, 128, "https://inoue.szy.lol/api/replay/%s", replayid);
+	snprintf(urlbuf, 128, INOUE_API_BASE "/api/replay/%s", replayid);
 	long status;
 	if (!http_get(urlbuf, b, &status)) {
 		fclose(f);
