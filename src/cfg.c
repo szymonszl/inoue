@@ -29,14 +29,22 @@ struct queue {
 static void
 enqueue(struct queue *queue, char *user, char *format, enum tasktype type)
 {
-	int ulen = strlen(user);
-	int flen = strlen(format);
+	int ulen = user ? strlen(user) : 0;
+	int flen = format ? strlen(format) : 0;
 	struct task *t = malloc(sizeof(struct task) + ulen + 1 + flen + 1);
 	t->type = type;
-	t->user = &t->buf[0];
-	memcpy(t->user, user, ulen+1);
-	t->format = &t->buf[ulen+1];
-	memcpy(t->format, format, flen+1);
+	if (user) {
+		t->user = &t->buf[0];
+		memcpy(t->user, user, ulen+1);
+	} else {
+		t->user = 0;
+	}
+	if (format) {
+		t->format = &t->buf[ulen+1];
+		memcpy(t->format, format, flen+1);
+	} else {
+		t->format = 0;
+	}
 
 	if (queue->len+1 > queue->cap) {
 		queue->cap <<= 1;
@@ -121,10 +129,11 @@ enum cfgword {
 	CFG_ZENITH,
 	CFG_ZENITHEX,
 	CFG_NEXT,
+	CFG_KEY,
 }; // order has to match words[] below!
 static const char *words[] = {
 	"user", "saveas", "40l", "blitz", "league",
-	"qp", "qpexpert", "also", NULL
+	"qp", "qpexpert", "also", "key", NULL
 };
 
 static enum cfgword aliasof[] = {
@@ -286,11 +295,16 @@ parsecfg(struct queue *q, const char *c)
 				type = TSK_ZENITHEX;
 				break;
 			case CFG_NEXT:
-				dispatch(user, format, type);
+				enqueue(q, user, format, type);
 				type = 0;
 				if (format) {
 					free(format);
 					format = NULL;
+				}
+				break;
+			case CFG_KEY:
+				if (!apikey) {
+					READ_VALUE(apikey);
 				}
 				break;
 		}
@@ -310,7 +324,8 @@ loadcfg(const char *c)
 	q->tasks = calloc(q->cap, sizeof(struct task *));
 	parsecfg(q, c);
 	for (int i = 0; i < q->len; i++) {
-		dispatch(q->tasks[i]->user, q->tasks[i]->format, q->tasks[i]->type);
+		if (keycheck())
+			dispatch(q->tasks[i]->user, q->tasks[i]->format, q->tasks[i]->type);
 		free(q->tasks[i]);
 	}
 	free(q->tasks);

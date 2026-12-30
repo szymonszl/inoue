@@ -11,6 +11,7 @@
 
 int opt_quiet = 0; // extern definition
 int total_dl = 0; // extern definition
+char *apikey = 0; // extern definition
 
 static void
 do_dir(const char *dir)
@@ -53,8 +54,12 @@ main(int argc, char **argv)
 					puts("Inoue " INOUE_VER);
 					return EXIT_SUCCESS;
 				case 'h':
-					fprintf(stderr, "Usage: %s [-h] [-V] [-q] [[-c <command> | <path>]...]\n", argv[0]);
+					fprintf(stderr, "Usage: %s [-h] [-V] [-q] [-k key] [[-c <command> | <path>]...]\n", argv[0]);
 					return EXIT_SUCCESS;
+				case 'k':
+					i++;
+					apikey = strdup(argv[i]);
+					break;
 				case 'c':
 					i++; // ignore for now
 					break;
@@ -63,6 +68,12 @@ main(int argc, char **argv)
 					return EXIT_FAILURE;
 			}
 		}
+	}
+
+	if (!apikey) {
+		const char *envvar = getenv("INOUE_APIKEY");
+		if (envvar)
+			apikey = strdup(envvar);
 	}
 
 	logI("starting inoue " INOUE_VER);
@@ -79,6 +90,9 @@ main(int argc, char **argv)
 				case 'q':
 				case 'V':
 				case 'h':
+					break;
+				case 'k':
+					i++;
 					break;
 				case 'c':
 					i++;
@@ -113,6 +127,9 @@ main(int argc, char **argv)
 			logI("There is an update available! (%s)", update);
 		}
 	}
+
+	if (apikey)
+		free(apikey);
 
 #ifdef _WIN32
 	// for console window business on windowed platform, pass -q to disable

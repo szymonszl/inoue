@@ -207,3 +207,23 @@ download_game(struct json_object_s *game, const char *format, const char *user)
 	fclose(f);
 	return DL_OK;
 }
+
+int
+keycheck(void)
+{
+	static enum {
+		keyIDK, keyOK, keyERR
+	} keystate = keyIDK;
+	if (keystate == keyOK)
+		return 1;
+	if (keystate == keyERR)
+		return 0;
+	if (!apikey) {
+		logE("no API key defined! Please DM \"!apikey\" to INOUE_BOT, and add:\n    key yourkey\n    to your inoue.cfg.");
+		keystate = keyERR;
+		return 0;
+	}
+	// todo: /api/me
+	keystate = keyOK;
+	return 1;
+}

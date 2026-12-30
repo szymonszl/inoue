@@ -30,10 +30,12 @@ void logS(const char *, ...) LOGFMT(1, 2);
 extern int opt_quiet;
 extern int total_dl;
 extern char *update;
+extern char *apikey;
 
 void loadcfg(const char *);
 
 const char *resolve_username(const char *);
+int keycheck(void);
 
 struct json_value_s *json_getpath(struct json_object_s *, const char *);
 const char *json_getstring(struct json_object_s *, const char *, int);

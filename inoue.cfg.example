@@ -3,3 +3,5 @@
 user kagari # This is the user whose replays will be downloaded
 40l # This is the type of replays to be downloaded
 # You can also specify more kinds of replays and what filenames to save them under.
+
+key QpdGNOa-aJQsyOouz2WhMbdS # You will need to replace this key with your own. DM "!apikey" to INOUE_BOT on TETR.IO for one.
